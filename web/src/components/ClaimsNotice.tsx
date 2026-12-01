@@ -1,3 +1,4 @@
+import { isHumanAuth } from "../auth/provider";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
@@ -13,7 +14,7 @@ import { pendingClaimsQuery } from "../queries/auth";
 export function ClaimsNotice() {
   const api = useApi();
   const { authKind, isLoaded, isSignedIn } = useAppAuth();
-  const canClaim = Boolean(isLoaded && isSignedIn && authKind === "clerk");
+  const canClaim = Boolean(isLoaded && isSignedIn && isHumanAuth(authKind));
   const claimsQuery = useQuery({
     ...pendingClaimsQuery(api),
     enabled: canClaim,

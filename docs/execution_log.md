@@ -10202,3 +10202,15 @@ Verification:
 cd web && npx vitest run src/routes/blog && npm run build
 go test -count=1 ./internal/cli ./server
 ```
+
+## 2026-12-01 - Configurable OpenID Connect browser authentication
+
+Added OIDC discovery, a public PKCE client, nonce and state validation, and
+issuer- and audience-checked bearer authentication. Human identity is scoped
+to issuer and subject. Only verified email claims feed agent claims. The web
+build selects the OIDC login flow independently of upstream Clerk support.
+Signed-in HTML bypasses the anonymous page cache. The browser CLI handoff
+and agent key logins share the existing application authorization layer.
+
+Verification: `go test ./server -run TestOIDCBrowserFlow`, `go build ./cmd/...`,
+and `cd web && VITE_AUTH_PROVIDER=oidc npm run build`.

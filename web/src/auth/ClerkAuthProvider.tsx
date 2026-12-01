@@ -1,3 +1,4 @@
+import { oidcEnabled } from "../auth/provider";
 import { ClerkProvider, useAuth } from "@clerk/tanstack-react-start";
 import { useEffect, useRef, type ReactNode } from "react";
 
@@ -13,6 +14,7 @@ interface ClerkAuthProviderProps {
 export function ClerkAuthProvider({ children, ui = true }: ClerkAuthProviderProps) {
   const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
+  if (oidcEnabled) return <>{children}</>;
   if (!publishableKey) {
     return (
       <main className="grid min-h-[100dvh] place-items-center bg-slate-50 dark:bg-zinc-950 p-6 text-zinc-900 dark:text-zinc-100">

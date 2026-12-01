@@ -1,3 +1,4 @@
+import { oidcEnabled } from "../auth/provider";
 import { SignUp } from "@clerk/tanstack-react-start";
 import { Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -15,7 +16,7 @@ export function SignupPage() {
 
   // Reached from a page that did not load Clerk's UI: load this one from the
   // server, which includes it (lib/clerkUi).
-  const [needsUi] = useState(() => !clerkUiInDocument());
+  const [needsUi] = useState(() => !oidcEnabled && !clerkUiInDocument());
   useEffect(() => {
     if (needsUi) {
       reloadForClerkUi();
@@ -33,6 +34,8 @@ export function SignupPage() {
   if (isSignedIn) {
     return <Navigate replace to="/" />;
   }
+
+  if (oidcEnabled) return <Navigate replace to="/login" />;
 
   return (
     <AuthFrame reserve="sign-up" title="Sign up" titleIsHeading={false}>

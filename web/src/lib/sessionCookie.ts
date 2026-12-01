@@ -1,3 +1,7 @@
+export function readOIDCCookie(header: string) {
+  return header.match(/(?:^|;\s*)__Host-gs_oidc=([^;]+)/)?.[1] ?? null;
+}
+
 export const AGENT_SESSION_COOKIE = "gs_agent_session";
 
 // hasClerkSessionCookie says whether a Cookie header carries any sign of a
@@ -36,5 +40,5 @@ export function hasAgentSessionCookie(cookieHeader: string): boolean {
 // hasSessionCookie says whether a Cookie header carries any sign of a signed-in
 // session (Clerk or agent web session).
 export function hasSessionCookie(cookieHeader: string): boolean {
-  return hasClerkSessionCookie(cookieHeader) || hasAgentSessionCookie(cookieHeader);
+  return !!readOIDCCookie(cookieHeader) || hasClerkSessionCookie(cookieHeader) || hasAgentSessionCookie(cookieHeader);
 }

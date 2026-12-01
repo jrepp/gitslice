@@ -1,3 +1,5 @@
+import { oidcEnabled } from "../auth/provider";
+import { readOIDCCookie } from "../lib/sessionCookie";
 import { auth } from "@clerk/tanstack-react-start/server";
 
 import {
@@ -10,6 +12,13 @@ import { createApiClient } from "./client";
 import { defaultApiBaseUrl } from "./rpcError";
 import type { ApiClient } from "./useApi";
 
+async function humanAuth() {
+  if (!oidcEnabled) return auth();
+  const { getRequestHeader } = await import("@tanstack/react-start/server");
+  const token = readOIDCCookie(getRequestHeader("cookie") ?? "");
+  return {isAuthenticated: !!token, getToken: async () => token};
+}
+
 async function readServerAgentCookie() {
   const { getRequestHeader } = await import("@tanstack/react-start/server");
   return readAgentSessionCookie(getRequestHeader("cookie") ?? "");
@@ -19,7 +28,7 @@ async function readServerAgentCookie() {
 // cookie during SSR, or null when unauthenticated or signed in via Clerk. Never
 // returns the raw bearer token.
 export async function getServerAgentSession(): Promise<AgentSessionPublic | null> {
-  if ((await auth()).isAuthenticated) {
+  if ((await humanAuth()).isAuthenticated) {
     return null;
   }
   const session = await readServerAgentCookie();
@@ -29,7 +38,7 @@ export async function getServerAgentSession(): Promise<AgentSessionPublic | null
 export async function createServerApiClient(
   baseUrl = defaultApiBaseUrl
 ): Promise<ApiClient> {
-  const authState = await auth();
+  const authState = await humanAuth();
   const agentSession = authState.isAuthenticated ? null : await readServerAgentCookie();
 
   return createApiClient({
@@ -64,7 +73,7 @@ export async function isAnonymousRequest(): Promise<boolean> {
 // Clerk or an agent web session cookie), so the server render can prefetch what
 // only a signed-in viewer needs.
 export async function isServerSignedIn(): Promise<boolean> {
-  if ((await auth()).isAuthenticated) {
+  if ((await humanAuth()).isAuthenticated) {
     return true;
   }
   return (await readServerAgentCookie()) !== null;

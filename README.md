@@ -208,3 +208,16 @@ See [Install](https://gitslice.io/doc/cli) for the commands.
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+### Self-hosted OpenID Connect login
+
+Register a public authorization-code client with S256 PKCE at an OIDC
+provider. Set its exact callback to `<web-origin>/auth/oidc/callback`.
+Set `AUTH_PROVIDER=oidc`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and
+`GITSLICE_WEB_BASE_URL` on the server. Build the web app with
+`VITE_AUTH_PROVIDER=oidc` and `VITE_API_BASE_URL` set to the same HTTPS
+origin. Route `/auth/oidc/` on that origin to the API.
+
+The provider must issue RS256-signed ID tokens for this client. Sessions
+expire with the ID token. The existing CLI device login and agent keys work
+with this configuration.

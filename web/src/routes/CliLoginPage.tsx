@@ -1,3 +1,4 @@
+import { isHumanAuth } from "../auth/provider";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -34,7 +35,7 @@ export function CliLoginPage() {
   const code = params.get("code") ?? "";
   const callbackUrl = params.get("callback_url");
   const state = params.get("state") ?? "";
-  const isHumanSession = isLoaded && isSignedIn && authKind === "clerk";
+  const isHumanSession = isLoaded && isSignedIn && isHumanAuth(authKind);
 
   const { mutate: completeCliLogin } = useMutation({
     mutationFn: (requestedCode: string) =>
@@ -82,9 +83,15 @@ export function CliLoginPage() {
 
     async function authorizeCli() {
       try {
+        const callback = new URL(callbackUrl ?? "");
+        if (callback.protocol !== "http:" || callback.hostname !== "127.0.0.1" ||
+            !callback.port || callback.pathname !== "/callback" || callback.username ||
+            callback.password || callback.search || callback.hash || !state) {
+          throw new Error("Invalid CLI callback.");
+        }
         const token = await getTokenRef.current();
         if (!token) {
-          throw new Error("Clerk did not return a session token.");
+          throw new Error("Sign-in did not return a session token.");
         }
         if (!isMountedRef.current) {
           return;

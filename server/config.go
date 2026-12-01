@@ -59,6 +59,9 @@ type StorageConfig struct {
 }
 
 type AuthConfig struct {
+	OIDCIssuer   string
+	OIDCClientID string
+	browserLogin *oidcLogin
 	Provider     string
 	Clerk        clerk.Config
 	ServiceToken servicetoken.Config
@@ -158,6 +161,8 @@ func ConfigFromEnv() Config {
 			RequireSecretsKey:  os.Getenv("GITSLICE_REQUIRE_SECRETS_KEY") == "1",
 		},
 		Auth: AuthConfig{
+			OIDCIssuer:         os.Getenv("OIDC_ISSUER"),
+			OIDCClientID:       os.Getenv("OIDC_CLIENT_ID"),
 			Provider:           os.Getenv("AUTH_PROVIDER"),
 			Clerk:              clerk.ConfigFromEnv(),
 			ServiceToken:       servicetoken.ConfigFromEnv(),

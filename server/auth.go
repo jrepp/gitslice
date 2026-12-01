@@ -30,7 +30,18 @@ func newPrincipalResolver(auth storage.AuthStore, cfg Config) (principalResolver
 	}
 
 	var primary principalResolver
-	if cfg.Auth.Provider == "clerk" {
+	if cfg.Auth.Provider == "oidc" {
+		if cfg.Auth.browserLogin == nil {
+			return nil, errors.New("OIDC discovery is required")
+		}
+		primary = func(ctx context.Context, token string) (*authctx.Principal, error) {
+			principal, err := auth.AuthenticateToken(ctx, token)
+			if !errors.Is(err, storage.ErrUnauthenticated) {
+				return principal, err
+			}
+			return cfg.Auth.browserLogin.principal(ctx, auth, token)
+		}
+	} else if cfg.Auth.Provider == "clerk" {
 		clerkVerifier, err := clerk.NewVerifier(cfg.Auth.Clerk)
 		if err != nil {
 			return nil, err

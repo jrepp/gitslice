@@ -1,3 +1,5 @@
+import { oidcEnabled } from "./provider";
+import { useOIDCAuth } from "./oidc";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -19,7 +21,10 @@ import {
   type AgentSessionPublic
 } from "../lib/agentSession";
 
-export type AuthKind = "clerk" | "agent" | null;
+const useHumanAuth = oidcEnabled ? useOIDCAuth : useClerkAuth;
+const humanKind = oidcEnabled ? "oidc" : "clerk";
+
+export type AuthKind = "oidc" | "clerk" | "agent" | null;
 
 export interface AppAuthState {
   agentAccount: string | null;
@@ -57,7 +62,7 @@ export function AppAuthProvider({
   children,
   initialAgentSession = null
 }: AppAuthProviderProps) {
-  const clerk = useClerkAuth();
+  const clerk = useHumanAuth();
   const queryClient = useQueryClient();
   const [agentSession, setAgentSession] = useState<AgentSessionPublic | null>(
     () =>
@@ -206,7 +211,7 @@ export function AppAuthProvider({
     }
   }, [clerkSignedIn, agentSession]);
 
-  const activeAuthKind: AuthKind = clerkSignedIn ? "clerk" : agentActive ? "agent" : null;
+  const activeAuthKind: AuthKind = clerkSignedIn ? humanKind : agentActive ? "agent" : null;
   const activeUserId = clerkSignedIn
     ? (clerk.userId ?? null)
     : agentActive && agentSession
@@ -270,7 +275,7 @@ export function AppAuthProvider({
       return {
         isLoaded: true,
         isSignedIn: true,
-        authKind: "clerk",
+        authKind: humanKind,
         userId: clerk.userId ?? null,
         agentAccount: null,
         agentExpiresAt: null,
@@ -320,12 +325,12 @@ export function useAppAuth(): AppAuthState {
   if (ctx) {
     return ctx;
   }
-  const clerk = useClerkAuth();
+  const clerk = useHumanAuth();
   const isSignedIn = Boolean(clerk.isSignedIn);
   return {
     isLoaded: Boolean(clerk.isLoaded),
     isSignedIn,
-    authKind: isSignedIn ? "clerk" : null,
+    authKind: isSignedIn ? humanKind : null,
     userId: clerk.userId ?? null,
     agentAccount: null,
     agentExpiresAt: null,
