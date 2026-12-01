@@ -1,3 +1,4 @@
+import { isHumanAuth } from "../../auth/provider";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -24,7 +25,7 @@ export function PendingClaims({ showEmpty = false }: { showEmpty?: boolean }) {
   const api = useApi();
   const queryClient = useQueryClient();
   const { authKind, isLoaded, isSignedIn } = useAppAuth();
-  const enabled = Boolean(isLoaded && isSignedIn && authKind === "clerk");
+  const enabled = Boolean(isLoaded && isSignedIn && isHumanAuth(authKind));
 
   // One request answers both: the claims, and the verified emails they were
   // matched against, which explain an empty list. The top bar's pill shares it.

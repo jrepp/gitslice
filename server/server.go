@@ -158,6 +158,13 @@ func Run(ctx context.Context, cfg Config) error {
 
 func buildApp(ctx context.Context, cfg Config) (*App, error) {
 	cfg.ApplyDefaults()
+	if cfg.Auth.Provider == "oidc" {
+		dex, err := discoverDex(ctx, cfg.Network.WebBaseURL)
+		if err != nil {
+			return nil, err
+		}
+		cfg.Auth.dex = dex
+	}
 	inf, err := openInfra(ctx, cfg)
 	if err != nil {
 		return nil, err

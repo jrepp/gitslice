@@ -50,6 +50,9 @@ func newHTTPHandler(
 			_, _ = w.Write([]byte("ok\n"))
 		}
 	})
+	if cfg.Auth.dex != nil {
+		mux.Handle("/auth/oidc/", cfg.Auth.dex)
+	}
 	mux.Handle("/healthz", probeHandler)
 	mux.Handle("/readyz", probeHandler)
 

@@ -1,3 +1,4 @@
+import { dexEnabled, isHumanAuth } from "../auth/provider";
 import { SignIn } from "@clerk/tanstack-react-start";
 import { Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -31,7 +32,7 @@ export function LoginPage() {
       : sessionStorage.getItem(CLI_LOGIN_SEARCH_STORAGE_KEY);
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn || authKind !== "clerk" || !pendingCliLoginSearch) {
+    if (!isLoaded || !isSignedIn || !isHumanAuth(authKind) || !pendingCliLoginSearch) {
       return;
     }
 
@@ -40,7 +41,7 @@ export function LoginPage() {
   }, [authKind, isLoaded, isSignedIn, pendingCliLoginSearch]);
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn || (authKind === "clerk" && pendingCliLoginSearch) || !returnTo) {
+    if (!isLoaded || !isSignedIn || (isHumanAuth(authKind) && pendingCliLoginSearch) || !returnTo) {
       return;
     }
     clearReturnTo();
@@ -49,7 +50,7 @@ export function LoginPage() {
 
   // Reached from a page that did not load Clerk's UI: load this one from the
   // server, which includes it (lib/clerkUi). Agent sign-in does not need it.
-  const [needsUi] = useState(() => !clerkUiInDocument());
+  const [needsUi] = useState(() => !dexEnabled && !clerkUiInDocument());
   useEffect(() => {
     if (mode === "human" && needsUi) {
       reloadForClerkUi();
@@ -64,7 +65,7 @@ export function LoginPage() {
     );
   }
 
-  if (isSignedIn && authKind === "clerk" && pendingCliLoginSearch) {
+  if (isSignedIn && isHumanAuth(authKind) && pendingCliLoginSearch) {
     return (
       <AuthFrame title="Authorizing CLI">
         <p className="text-sm text-slate-600">Returning to CLI login...</p>
@@ -134,6 +135,8 @@ export function LoginPage() {
             }
           }}
         />
+      ) : dexEnabled ? (
+        <a className="underline" href="/auth/oidc/login">Sign in with auth.jrepp.com</a>
       ) : (
         <SignIn
           appearance={{

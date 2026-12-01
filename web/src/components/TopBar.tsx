@@ -78,7 +78,7 @@ function NavIcon({ section }: { section: NavSection }) {
 export function TopBar() {
   const { account } = useSelection();
   const home = useHomeTarget();
-  const { authKind, isLoaded, isSignedIn } = useAppAuth();
+  const { authKind, isLoaded, isSignedIn, signOut } = useAppAuth();
   // A document served to a visitor with no Clerk session has no Clerk UI
   // (lib/clerkUi). If a Clerk session then appears in it (signed in from
   // another tab), the account button cannot draw: load the page again, signed
@@ -153,6 +153,8 @@ export function TopBar() {
             />
           ) : authKind === "agent" ? (
             <AgentAccountMenu />
+          ) : authKind === "oidc" ? (
+            <button type="button" onClick={() => void signOut()}>Sign out</button>
           ) : isSignedIn ? (
             // Pin the avatar to the same 2rem box as the loading placeholder so
             // swapping from placeholder → UserButton (and Clerk's own internal

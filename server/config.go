@@ -59,6 +59,7 @@ type StorageConfig struct {
 }
 
 type AuthConfig struct {
+	dex          *dexLogin
 	Provider     string
 	Clerk        clerk.Config
 	ServiceToken servicetoken.Config

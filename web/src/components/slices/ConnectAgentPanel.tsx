@@ -1,3 +1,4 @@
+import { isHumanAuth } from "../../auth/provider";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -32,7 +33,7 @@ export function ConnectAgentPanel({
   const api = useApi();
   const queryClient = useQueryClient();
   const { authKind, isLoaded, isSignedIn } = useAppAuth();
-  const enabled = Boolean(isLoaded && isSignedIn && authKind === "clerk");
+  const enabled = Boolean(isLoaded && isSignedIn && isHumanAuth(authKind));
 
   const [role, setRole] = useState<string>("contributor");
   const [suggestedUsername, setSuggestedUsername] = useState("");

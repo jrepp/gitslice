@@ -43,3 +43,7 @@ describe("hasSessionCookie", () => {
     expect(hasSessionCookie("novalue; =oops")).toBe(false);
   });
 });
+
+it("excludes OIDC sessions from anonymous SSR caching", () => {
+  expect(hasSessionCookie("other=value; __Host-gs_oidc=id-token")).toBe(true);
+});

@@ -208,3 +208,19 @@ See [Install](https://gitslice.io/doc/cli) for the commands.
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+### Sign in with auth.jrepp.com on the self-hosted fork
+
+Start the API with `AUTH_PROVIDER=oidc` and
+`GITSLICE_WEB_BASE_URL=https://git-slice.home.jrepp.com`. Build the dashboard
+with `VITE_AUTH_PROVIDER=oidc` and `VITE_API_BASE_URL` set to the same HTTPS
+origin. Route `/auth/oidc/` to the API on that origin. Register the public
+client `gitslice` in Dex with the exact redirect URI
+`https://git-slice.home.jrepp.com/auth/oidc/callback`.
+
+Human sign-in uses authorization code with S256 PKCE. The server verifies the
+Dex ID token against the issuer's signing keys and binds it to the Gitslice
+audience. The browser session expires with the ID token. The ordinary
+`gs auth login` flow uses the same dashboard to approve the CLI. Agent API keys
+continue to work. Configure `GS_SERVER_ADDR=git-slice.home.jrepp.com:443` and
+`GS_WEB_URL=https://git-slice.home.jrepp.com` on clients.

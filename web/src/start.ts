@@ -1,3 +1,4 @@
+import { dexEnabled } from "./auth/provider";
 import { clerkMiddleware } from "@clerk/tanstack-react-start/server";
 import { createStart } from "@tanstack/react-start";
 
@@ -10,5 +11,5 @@ const authorizedParties = (
   .filter(Boolean);
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [clerkMiddleware({ authorizedParties, publishableKey })]
+  requestMiddleware: dexEnabled ? [] : [clerkMiddleware({ authorizedParties, publishableKey })]
 }));

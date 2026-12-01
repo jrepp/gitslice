@@ -1,3 +1,4 @@
+import { isHumanAuth } from "../../auth/provider";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -16,7 +17,7 @@ import { ConnectAgentPanel } from "./ConnectAgentPanel";
 export function useOwnedAgents() {
   const api = useApi();
   const { authKind, isLoaded, isSignedIn } = useAppAuth();
-  const enabled = Boolean(isLoaded && isSignedIn && authKind === "clerk");
+  const enabled = Boolean(isLoaded && isSignedIn && isHumanAuth(authKind));
   const query = useQuery({
     ...ownedAgentsQuery(api),
     enabled
