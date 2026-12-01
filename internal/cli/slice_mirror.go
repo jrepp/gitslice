@@ -37,7 +37,7 @@ func (r Runner) sliceMirrorCommand(opts *commandOptions) *cobra.Command {
 	var url, branch, username, tokenSecret, changesetRefPrefix string
 	var mirrorChangesets bool
 	setCmd := &cobra.Command{
-		Use:   "set <slice|account:slice> --url <https-url> [--token-secret NAME] [--branch main] [--username name] [--mirror-changesets] [--changeset-ref-prefix PREFIX]",
+		Use:   "set <slice|account:slice> --url <repository-url> [--token-secret NAME] [--branch main] [--username name] [--mirror-changesets] [--changeset-ref-prefix PREFIX]",
 		Short: "Mirror the slice to a Git repository, replacing any mirror it has",
 		Args:  exactArgs(1, "gs slice mirror set <slice|account:slice> --url https://github.com/acme/app.git --token-secret GITHUB_MIRROR_TOKEN"),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -54,7 +54,7 @@ func (r Runner) sliceMirrorCommand(opts *commandOptions) *cobra.Command {
 			})
 		},
 	}
-	setCmd.Flags().StringVar(&url, "url", "", "the repository's https URL")
+	setCmd.Flags().StringVar(&url, "url", "", "repository URL (HTTPS by default)")
 	setCmd.Flags().StringVar(&tokenSecret, "token-secret", "", "name of the account secret holding the access token (none: push without credentials)")
 	setCmd.Flags().StringVar(&branch, "branch", "", "remote branch that receives the slice's history (default main)")
 	setCmd.Flags().StringVar(&username, "username", "", "user name sent with the token (default x-access-token, for GitHub)")

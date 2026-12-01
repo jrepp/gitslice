@@ -169,9 +169,13 @@ gs slice mirror push acme/app`}</CommandBlock>
 
       <DocSectionCard title="Security">
         <ul className="space-y-2.5">
-          <BulletPoint label="Public HTTPS targets only:">
-            Only <InlineCode>https://</InlineCode> URLs resolving to public internet addresses are
-            accepted. The server validates the target IP before dialing and pins Git to the checked
+          <BulletPoint label="Mirror destinations:">
+            Public HTTPS remotes work by default. Self-hosted operators may set{" "}
+            <InlineCode>GITSLICE_MIRROR_PRIVATE_ORIGINS</InlineCode> to a comma-separated
+            list of private forge origins. Bare hosts use HTTPS. Include an explicit
+            HTTP origin to allow plaintext Git traffic (including any push credential)
+            on that hop. The scheme, hostname and effective port must match.
+            The server validates the target IP before dialing and pins Git to the checked
             address to block DNS rebinding, and HTTP redirects are refused.
           </BulletPoint>
           <BulletPoint label="Credential hygiene:">

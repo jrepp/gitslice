@@ -10202,3 +10202,13 @@ Verification:
 cd web && npx vitest run src/routes/blog && npm run build
 go test -count=1 ./internal/cli ./server
 ```
+
+## 2026-12-01 - Allow private forge origins for Git mirrors
+
+Self-hosted operators can configure exact origins for slice mirrors. Bare
+authorities default to HTTPS. Explicit HTTP applies to that origin alone.
+Both mirror setup and push-time resolution consult the list. Git uses the
+checked address for the connection and disables redirects. Scoped HTTP
+access keeps the local file transport disabled. The list applies only to
+Git mirrors. Tested via `go test ./internal/gitmirror ./internal/gitcompat
+./service ./server`.

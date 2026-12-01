@@ -42,6 +42,7 @@ type NetworkConfig struct {
 	// OutboundAllowPrivateTargets lets outbound requests use http and private
 	// or loopback addresses. It is only for tests and local development.
 	OutboundAllowPrivateTargets bool
+	MirrorPrivateOrigins        []string
 }
 
 type StorageConfig struct {
@@ -143,6 +144,7 @@ func ConfigFromEnv() Config {
 			WebBaseURL:                  os.Getenv("GITSLICE_WEB_BASE_URL"),
 			SelfURL:                     os.Getenv("GITSLICE_SELF_URL"),
 			OutboundAllowPrivateTargets: outboundPrivateTargets(),
+			MirrorPrivateOrigins:        splitList(os.Getenv("GITSLICE_MIRROR_PRIVATE_ORIGINS")),
 		},
 		Storage: StorageConfig{
 			DatabaseURL:        os.Getenv("GITSLICE_DATABASE_URL"),

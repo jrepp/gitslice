@@ -37,6 +37,8 @@ type MirrorTarget struct {
 	// AllowLocal permits non-https remotes, such as a path (tests and local
 	// servers only).
 	AllowLocal bool
+	// AllowHTTP permits plain HTTP for an explicitly configured forge.
+	AllowHTTP bool
 }
 
 // MirrorResult reports a push.
@@ -201,6 +203,8 @@ func mirrorRemoteEnv(target MirrorTarget) ([]string, func(string) string) {
 	protocols := "https"
 	if target.AllowLocal {
 		protocols = "https:http:file"
+	} else if target.AllowHTTP {
+		protocols = "http"
 	}
 	config := [][2]string{{"http.followRedirects", "false"}, {"credential.helper", ""}}
 	if target.Resolve != "" {
