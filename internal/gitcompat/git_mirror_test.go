@@ -60,3 +60,13 @@ func TestMirrorRemoteEnvKeepsTheTokenOffCommandLines(t *testing.T) {
 		t.Fatalf("redact left a secret: %s", got)
 	}
 }
+
+func TestExplicitHTTPMirrorUsesOnlyHTTPTransport(t *testing.T) {
+	env, _ := mirrorRemoteEnv(MirrorTarget{AllowHTTP: true})
+	for _, item := range env {
+		if item == "GIT_ALLOW_PROTOCOL=http" {
+			return
+		}
+	}
+	t.Fatalf("missing HTTP-only transport: %v", env)
+}

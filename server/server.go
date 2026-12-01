@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -165,6 +166,10 @@ func buildApp(ctx context.Context, cfg Config) (*App, error) {
 		}
 		cfg.Auth.browserLogin = browserLogin
 	}
+	origins, err := gitmirror.ParseOrigins(cfg.Network.MirrorPrivateOrigins)
+	if err != nil {
+		return nil, fmt.Errorf("GITSLICE_MIRROR_PRIVATE_ORIGINS: %w", err)
+	}
 	inf, err := openInfra(ctx, cfg)
 	if err != nil {
 		return nil, err
@@ -251,6 +256,7 @@ func buildApp(ctx context.Context, cfg Config) (*App, error) {
 	// Slice Git mirrors (design/35_git_mirrors.md): the dispatcher's drains
 	// queue and claim pushes; the projector (below) does them.
 	gitMirrors := &gitmirror.Runner{
+		PrivateOrigins:      origins,
 		Mirrors:             db.GitMirrors(),
 		Slices:              db.Slices(),
 		Changesets:          db.Changesets(),

@@ -48,6 +48,7 @@ type Target struct {
 	Token      string
 	Resolve    string
 	AllowLocal bool
+	AllowHTTP  bool
 }
 
 // PushResult reports a mirror push.
@@ -127,6 +128,7 @@ type Runner struct {
 	// AllowPrivateTargets permits http URLs, local paths and non-public
 	// addresses (tests and local servers).
 	AllowPrivateTargets bool
+	PrivateOrigins      Origins
 	// Nudge asks the dispatcher to drain soon.
 	Nudge func()
 	// Now replaces the clock (tests).
@@ -713,10 +715,12 @@ func (r *Runner) buildTarget(ctx context.Context, slice *corev1.Slice, mirror *s
 		target.Token = token
 	}
 	if u, err := url.Parse(mirror.URL); err == nil && (u.Scheme == "https" || u.Scheme == "http") {
-		if !r.AllowPrivateTargets && u.Scheme != "https" {
+		allowedOrigin := r.PrivateOrigins.permits(u)
+		target.AllowHTTP = allowedOrigin && u.Scheme == "http"
+		if !r.AllowPrivateTargets && !allowedOrigin && u.Scheme != "https" {
 			return Target{}, fmt.Errorf("the mirror URL must start with https://")
 		}
-		ip, err := outbound.ResolvePublic(ctx, u.Hostname(), r.AllowPrivateTargets)
+		ip, err := outbound.ResolvePublic(ctx, u.Hostname(), r.AllowPrivateTargets || allowedOrigin)
 		if err != nil {
 			return Target{}, fmt.Errorf("mirror host %s: %w", u.Hostname(), err)
 		}
@@ -771,7 +775,11 @@ func (r *Runner) ValidateURL(raw string) (string, error) {
 	if r.AllowPrivateTargets && filepath.IsAbs(raw) {
 		return raw, nil
 	}
-	return outbound.ValidateURL(raw, r.AllowPrivateTargets)
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "", err
+	}
+	return outbound.ValidateURL(raw, r.AllowPrivateTargets || r.PrivateOrigins.permits(u))
 }
 
 // ValidateBranch normalizes and validates a mirror Git branch name.
