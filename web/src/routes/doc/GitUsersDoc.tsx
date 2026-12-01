@@ -48,6 +48,17 @@ gs submit`}</CommandBlock>
       </DocSectionCard>
 
       <section className="mt-8 grid gap-4 md:grid-cols-2">
+        <article className="rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+          <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+            What does “index” mean here?
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-zinc-400">
+            Git’s index holds the files and versions you stage for your next commit with{" "}
+            <InlineCode>git add</InlineCode>. Gitslice captures edits in a patchset. Its path
+            indexes help you query published source, for example to find commits that touched a
+            particular name. See <DocLink section="concepts" hash="path-history">What can a path tell you?</DocLink>
+          </p>
+        </article>
         {gitQuestions.map((item) => (
           <article
             className="rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5"

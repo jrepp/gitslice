@@ -221,6 +221,22 @@ GS_TRACE=/tmp/gs-mcp-trace.jsonl gs mcp --slice acme/payments`}</CommandBlock>
         </p>
       </DocSectionCard>
 
+      <DocSectionCard title="Trace an error message to a change">
+        <p>
+          Suppose a payment fails with the message “charge already captured.” Use{" "}
+          <InlineCode>search</InlineCode> with <InlineCode>{'{"pattern":"charge already captured"}'}</InlineCode>{" "}
+          to find the matching path and line in your slice. Pass that path to{" "}
+          <InlineCode>blame</InlineCode> and find the range containing the line to identify the
+          commit and changeset that last edited it. To see how the surrounding file evolved,
+          pass the same path to <InlineCode>history</InlineCode>, which follows file moves.
+        </p>
+        <p>
+          These tools answer specific questions. A search hit establishes that a line matches
+          your pattern. To find every caller of the function that emits the error, use your
+          language’s reference lookup in a workspace.
+        </p>
+      </DocSectionCard>
+
       <DocSectionCard title="Run CI checks on your machine">
         <p>
           A CI-only daemon on any machine with Docker or Podman runs a slice&apos;s checks and

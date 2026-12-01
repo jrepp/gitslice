@@ -49,6 +49,27 @@ Workspace:            ~/work/payments/
 Changeset:            edits inside acme/payments -> patchset 1, 2, ... -> native commit on refs/global/main`}</CommandBlock>
       </DocSectionCard>
 
+      <DocSectionCard id="path-history" title="What can a path tell you?">
+        <p>
+          A commit records a snapshot. Its root tree lists directory entries, and following a
+          path through those entries leads to a blob containing the file’s bytes. Suppose you
+          move <InlineCode>/acme/services/payments/charge.go</InlineCode> into a new{" "}
+          <InlineCode>billing/</InlineCode> subdirectory. Later, someone creates a different file
+          at the original path.
+        </p>
+        <DocTable
+          ariaLabel="Questions about charge.go after a move"
+          head={["Question", "How Gitslice answers it"]}
+          rows={[
+            ["What did payments/charge.go contain before the move?", "Follow the original path in that commit’s tree to read the original bytes."],
+            ["Which commits touched the original path?", "The path index records changes at that location, including the move away and the creation of the replacement."],
+            ["How did billing/charge.go evolve?", "The entity history follows the moved file across both names. The replacement has its own identity."]
+          ]}
+        />
+        <CommandBlock label="compare location and file history">{`gs log --no-follow-moves -- /acme/services/payments/charge.go
+gs log -- /acme/services/payments/billing/charge.go`}</CommandBlock>
+      </DocSectionCard>
+
       <DocSectionCard title="Submit lifecycle">
         <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
           {lifecycleSteps.map(([title, description]) => (

@@ -175,15 +175,18 @@ export function BulletPoint({
 
 export function DocLink({
   children,
+  hash,
   section
 }: {
   children: ReactNode;
+  hash?: string;
   section: DocSection;
 }) {
   return (
     <Link
       className="font-medium text-zinc-950 underline decoration-slate-300 underline-offset-4 hover:decoration-zinc-950 dark:text-zinc-50 dark:decoration-zinc-600 dark:hover:decoration-zinc-50"
       to={docPath(section)}
+      hash={hash}
     >
       {children}
     </Link>
