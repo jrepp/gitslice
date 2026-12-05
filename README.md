@@ -194,6 +194,35 @@ Each release also carries its `install.sh`, listed in its `checksums.txt`, to
 check before running; the same file is in the GitHub mirror at the release tag.
 See [Install](https://gitslice.io/doc/cli) for the commands.
 
+### Local macOS server
+
+To run a self-hosted server in your macOS login session, install Go, Python 3,
+and PostgreSQL, and create a PostgreSQL database for Gitslice. From a source
+checkout, run:
+
+```bash
+export GITSLICE_DATABASE_URL='postgres://localhost/gitslice?sslmode=disable'
+bash ops/selfhost/install-macos.sh
+```
+
+The installer builds the server and registers a per-user LaunchAgent. It listens
+on `127.0.0.1:50051`, runs database migrations on startup, and keeps its object
+store in `~/Library/Application Support/Gitslice`. PostgreSQL must be running
+separately. Check `launchctl print gui/$(id -u)/io.gitslice.server` and
+`~/Library/Logs/Gitslice/server-error.log` for startup failures. To stop and
+unregister it, run:
+
+```bash
+launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/io.gitslice.server.plist
+rm ~/Library/LaunchAgents/io.gitslice.server.plist
+```
+
+This preserves the database and object store. The LaunchAgent plist is private
+to your user because it contains the database URL and any supplied auth
+configuration. Configure Clerk or a service JWT verifier before installation
+for authenticated use; see [account authentication](design/12_account_auth.md).
+The server does not treat the macOS login name as proof of a request's identity.
+
 ## Learn more
 
 - **Start:** [gitslice.io/doc](https://gitslice.io/doc),

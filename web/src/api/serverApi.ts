@@ -10,6 +10,8 @@ import { createApiClient } from "./client";
 import { defaultApiBaseUrl } from "./rpcError";
 import type { ApiClient } from "./useApi";
 
+declare const process: { env: Record<string, string | undefined> };
+
 async function readServerAgentCookie() {
   const { getRequestHeader } = await import("@tanstack/react-start/server");
   return readAgentSessionCookie(getRequestHeader("cookie") ?? "");
@@ -19,6 +21,7 @@ async function readServerAgentCookie() {
 // cookie during SSR, or null when unauthenticated or signed in via Clerk. Never
 // returns the raw bearer token.
 export async function getServerAgentSession(): Promise<AgentSessionPublic | null> {
+  if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH === "1") return null;
   if ((await auth()).isAuthenticated) {
     return null;
   }
@@ -29,6 +32,9 @@ export async function getServerAgentSession(): Promise<AgentSessionPublic | null
 export async function createServerApiClient(
   baseUrl = defaultApiBaseUrl
 ): Promise<ApiClient> {
+  if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH === "1") {
+    return createApiClient({ baseUrl, getToken: async () => process.env.GITSLICE_LOCAL_TOKEN ?? null });
+  }
   const authState = await auth();
   const agentSession = authState.isAuthenticated ? null : await readServerAgentCookie();
 
@@ -64,6 +70,7 @@ export async function isAnonymousRequest(): Promise<boolean> {
 // Clerk or an agent web session cookie), so the server render can prefetch what
 // only a signed-in viewer needs.
 export async function isServerSignedIn(): Promise<boolean> {
+  if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH === "1") return true;
   if ((await auth()).isAuthenticated) {
     return true;
   }

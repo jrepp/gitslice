@@ -10,5 +10,7 @@ const authorizedParties = (
   .filter(Boolean);
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [clerkMiddleware({ authorizedParties, publishableKey })]
+  requestMiddleware: import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH === "1"
+    ? []
+    : [clerkMiddleware({ authorizedParties, publishableKey })]
 }));

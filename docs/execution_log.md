@@ -10202,3 +10202,25 @@ Verification:
 cd web && npx vitest run src/routes/blog && npm run build
 go test -count=1 ./internal/cli ./server
 ```
+## 2026-12-04: macOS user server installer
+
+- Added a source-checkout installer that builds the server and registers a
+  per-user LaunchAgent with loopback-only gRPC, private configuration, and a
+  persistent local object store. PostgreSQL remains an explicit prerequisite.
+- Kept bearer-token verification: a server process's macOS user is not proof
+  of the identity of a client connecting over TCP. A local identity mode would
+  need an authenticated transport and explicit subject provisioning.
+- Verification: `bash -n ops/selfhost/install-macos.sh`; `go build ./cmd/...`.
+
+## 2026-12-05: Local macOS web development session
+
+- Enabled a development-only local web identity backed by a signed service JWT,
+  using the macOS username as its external subject. The production Clerk flow
+  remains the default. The token endpoint requires the fixed loopback host and
+  same-origin browser fetch metadata and is disabled outside Vite dev mode.
+- Set up local launchd web and API services, PostgreSQL and an initial `jrepp`
+  account. This is a single-user development setup, not OS peer authentication;
+  local processes can access the service and the signing key for that user.
+- Verified `npx tsc -b --pretty false`, authenticated GetAuthStatus, rejection
+  of a cross-site token request, and browser account creation and home page.
+

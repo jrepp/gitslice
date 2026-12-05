@@ -151,6 +151,8 @@ export function TopBar() {
               aria-hidden
               className="size-8 shrink-0 animate-pulse rounded-full bg-slate-200 dark:bg-zinc-700"
             />
+          ) : authKind === "local" ? (
+            <span className="text-xs text-slate-600 dark:text-zinc-300">Local account</span>
           ) : authKind === "agent" ? (
             <AgentAccountMenu />
           ) : isSignedIn ? (

@@ -12,8 +12,17 @@ import { sitemapResponse } from "./server/sitemap";
 import { socialImageResponse } from "./server/socialImage";
 import { handleStatusRequest } from "./server/statusHandler";
 
+declare const process: { env: Record<string, string | undefined> };
+
 export default createServerEntry({
   async fetch(request) {
+    if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH === "1" && new URL(request.url).pathname === "/__local/token") {
+      const url = new URL(request.url);
+      if (url.host !== "127.0.0.1:5173" || request.headers.get("x-gitslice-local") !== "1" || request.headers.get("sec-fetch-site") !== "same-origin") {
+        return new Response("Forbidden", { status: 403 });
+      }
+      return Response.json({ token: process.env.GITSLICE_LOCAL_TOKEN ?? "" }, { headers: { "Cache-Control": "no-store" } });
+    }
     // Proxy first-party PostHog ingestion (`/ingest/*`) before the app handler.
     const ingestResponse = await handleIngestProxy(request);
     if (ingestResponse) {

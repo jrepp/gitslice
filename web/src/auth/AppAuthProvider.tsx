@@ -19,7 +19,7 @@ import {
   type AgentSessionPublic
 } from "../lib/agentSession";
 
-export type AuthKind = "clerk" | "agent" | null;
+export type AuthKind = "clerk" | "agent" | "local" | null;
 
 export interface AppAuthState {
   agentAccount: string | null;

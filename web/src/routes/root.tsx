@@ -18,6 +18,7 @@ import appCss from "../index.css?url";
 import { PostHogProvider } from "../analytics/PostHogProvider";
 import { AppAuthProvider } from "../auth/AppAuthProvider";
 import { ClerkAuthProvider } from "../auth/ClerkAuthProvider";
+import { LocalAuthProvider } from "../auth/LocalAuthProvider";
 import { clerkScriptPreload } from "../auth/clerkScript";
 import { RpcError } from "../api/rpcError";
 import type { AgentSessionPublic } from "../lib/agentSession";
@@ -140,7 +141,11 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body>
         <PostHogProvider />
-        <ClerkAuthProvider ui={clerkUi}>
+        {import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH === "1" ? (
+          <QueryClientProvider client={queryClient}>
+            <LocalAuthProvider><HydrationBoundary state={getDehydratedQueryState()}>{children}</HydrationBoundary></LocalAuthProvider>
+          </QueryClientProvider>
+        ) : <ClerkAuthProvider ui={clerkUi}>
           <QueryClientProvider client={queryClient}>
             <AppAuthProvider initialAgentSession={rootData?.agentSession ?? null}>
               <HydrationBoundary state={getDehydratedQueryState()}>
@@ -148,7 +153,7 @@ function RootDocument({ children }: { children: ReactNode }) {
               </HydrationBoundary>
             </AppAuthProvider>
           </QueryClientProvider>
-        </ClerkAuthProvider>
+        </ClerkAuthProvider>}
         <Scripts />
       </body>
     </html>
