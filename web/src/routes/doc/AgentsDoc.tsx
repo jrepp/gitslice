@@ -225,6 +225,13 @@ GS_TRACE=/tmp/gs-mcp-trace.jsonl gs mcp --slice acme/payments`}</CommandBlock>
           head={["Category", "Tools"]}
           rows={mcpToolRows}
         />
+        <p>
+          To investigate an error message, use <InlineCode>search</InlineCode> to find its path
+          and line, then use <InlineCode>blame</InlineCode> to identify the commit and changeset
+          that last edited the line. Use <InlineCode>history</InlineCode> to investigate how the
+          file evolved. A text match is not a complete list of callers; use your language&apos;s
+          reference lookup for that question.
+        </p>
       </DocSectionCard>
 
       <DocSectionCard id="agent-harness" title="Ancestor guides & .gitslice/agent.yaml">

@@ -55,6 +55,7 @@ export const docNavGroups: DocNavGroup[] = [
         toc: [
           { id: "core-primitives", title: "Core primitives" },
           { id: "how-pieces-line-up", title: "How the pieces line up" },
+          { id: "path-history", title: "Paths and file history" },
           { id: "submit-lifecycle", title: "Submit lifecycle" },
           { id: "stacked-changesets", title: "Stacked changeset workflow" },
           { id: "slice-roles", title: "Slice roles and approver groups" }
