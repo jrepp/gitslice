@@ -45,11 +45,13 @@ var mirrorBranchPattern = regexp.MustCompile(`^[A-Za-z0-9._/-]{1,200}$`)
 
 // Target describes where, and as whom, a slice mirror is pushed.
 type Target struct {
-	URL        string
-	Branch     string
-	Username   string
-	Token      string
-	Resolve    string
+	URL      string
+	Branch   string
+	Username string
+	Token    string
+	Resolve  string
+	// AllowHTTP permits HTTP without enabling local file transports.
+	AllowHTTP  bool
 	AllowLocal bool
 }
 
@@ -1546,6 +1548,7 @@ func (r *Runner) buildTarget(ctx context.Context, slice *corev1.Slice, mirror *s
 		if u.Scheme != "https" && !policy.AllowPrivate && !(policy.AllowInsecureHTTP && policy.HostAllowed(u.Hostname())) {
 			return Target{}, fmt.Errorf("the mirror URL must start with https://")
 		}
+		target.AllowHTTP = u.Scheme == "http"
 		ip, err := policy.Resolve(ctx, u.Hostname())
 		if err != nil {
 			return Target{}, fmt.Errorf("mirror host %s: %w", u.Hostname(), err)

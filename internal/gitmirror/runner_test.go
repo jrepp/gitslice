@@ -8,10 +8,39 @@ import (
 	"testing"
 	"time"
 
+	"gitslice.io/gitslice/internal/outbound"
 	"gitslice.io/gitslice/internal/storage"
 	"gitslice.io/gitslice/internal/storage/memory"
 	corev1 "gitslice.io/gitslice/proto/core/v1"
 )
+
+func TestAllowedHTTPMirrorDoesNotEnableFileTransport(t *testing.T) {
+	ctx := context.Background()
+	r := &Runner{OutboundPolicy: outbound.Policy{
+		Allowlist: []string{"127.0.0.1"}, AllowInsecureHTTP: true,
+	}}
+	mirror := &storage.GitMirror{URL: "http://127.0.0.1:8080/acme/repo.git"}
+	target, err := r.buildTarget(ctx, &corev1.Slice{}, mirror)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !target.AllowHTTP || target.AllowLocal || target.Resolve != "127.0.0.1:8080:127.0.0.1" {
+		t.Fatalf("target = %+v", target)
+	}
+	env, _ := RemoteEnv(target)
+	if !strings.Contains(strings.Join(env, "\n"), "GIT_ALLOW_PROTOCOL=https:http\n") {
+		t.Fatalf("HTTP target must permit HTTP but not file: %v", env)
+	}
+	r.OutboundPolicy.AllowInsecureHTTP = false
+	if _, err := r.buildTarget(ctx, &corev1.Slice{}, mirror); err == nil {
+		t.Fatal("HTTP target accepted without opt-in")
+	}
+	r.OutboundPolicy.AllowInsecureHTTP = true
+	mirror.URL = "http://127.0.0.2:8080/acme/repo.git"
+	if _, err := r.buildTarget(ctx, &corev1.Slice{}, mirror); err == nil {
+		t.Fatal("HTTP target accepted for unlisted host")
+	}
+}
 
 func TestRunnerFanOutDrainAndBackoff(t *testing.T) {
 	mem := memory.New()

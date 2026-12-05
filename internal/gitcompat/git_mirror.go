@@ -34,6 +34,8 @@ type MirrorTarget struct {
 	// curl's --resolve ("host:port:address"), so DNS cannot change between
 	// the check and the connection.
 	Resolve string
+	// AllowHTTP permits HTTP without enabling local file transports.
+	AllowHTTP bool
 	// AllowLocal permits non-https remotes, such as a path (tests and local
 	// servers only).
 	AllowLocal bool
@@ -199,6 +201,9 @@ func prepareMirrorWork(ctx context.Context, work, repoPath string) error {
 // travels as configuration in the environment, never on a command line.
 func mirrorRemoteEnv(target MirrorTarget) ([]string, func(string) string) {
 	protocols := "https"
+	if target.AllowHTTP {
+		protocols = "https:http"
+	}
 	if target.AllowLocal {
 		protocols = "https:http:file"
 	}

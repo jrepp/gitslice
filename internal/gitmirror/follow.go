@@ -101,6 +101,9 @@ type FollowRepoResult struct {
 // Credentials travel in GIT_CONFIG_* environment entries, never on argv.
 func RemoteEnv(target Target) ([]string, func(string) string) {
 	protocols := "https"
+	if target.AllowHTTP {
+		protocols = "https:http"
+	}
 	if target.AllowLocal {
 		protocols = "https:http:file"
 	}

@@ -88,6 +88,7 @@ func toGitCompatMirrorTarget(target gitmirror.Target) gitcompat.MirrorTarget {
 		Username:   target.Username,
 		Token:      target.Token,
 		Resolve:    target.Resolve,
+		AllowHTTP:  target.AllowHTTP,
 		AllowLocal: target.AllowLocal,
 	}
 }

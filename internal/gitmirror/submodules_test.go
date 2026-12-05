@@ -4,10 +4,28 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"gitslice.io/gitslice/internal/outbound"
 )
+
+func TestSubmoduleTargetAllowedHTTP(t *testing.T) {
+	policy := outbound.Policy{Allowlist: []string{"127.0.0.1"}, AllowInsecureHTTP: true}
+	parent := Target{URL: "http://127.0.0.1:8080/app.git"}
+	target, err := SubmoduleTarget(context.Background(), parent, "http://127.0.0.1:8080/lib.git", policy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	env, _ := RemoteEnv(target)
+	if !target.AllowHTTP || target.AllowLocal || !strings.Contains(strings.Join(env, "\n"), "GIT_ALLOW_PROTOCOL=https:http\n") {
+		t.Fatalf("HTTP submodule target = %+v, env = %v", target, env)
+	}
+	policy.AllowInsecureHTTP = false
+	if _, err := SubmoduleTarget(context.Background(), parent, "http://127.0.0.1:8080/lib.git", policy); err == nil {
+		t.Fatal("HTTP submodule accepted without opt-in")
+	}
+}
 
 func TestParseGitlinksGitmodulesAndResolveSubmoduleURL(t *testing.T) {
 	rawTree := []byte(
