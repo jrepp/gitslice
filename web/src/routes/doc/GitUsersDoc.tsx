@@ -24,6 +24,12 @@ export function GitUsersDoc() {
           head={["Git habit or term", "Gitslice equivalent"]}
           rows={gitTranslations}
         />
+        <p>
+          Git&apos;s index holds what you stage for a commit. Gitslice captures edits in a
+          patchset; its path indexes help query published source history. See{" "}
+          <DocLink section="concepts">Concepts</DocLink> for the difference between a path and
+          the history of a moved file.
+        </p>
       </DocSectionCard>
 
       <DocSectionCard id="daily-workflow" title="Familiar workflow, native submit">

@@ -54,6 +54,26 @@ Workspace:            ~/work/payments/
 Changeset:            edits inside acme/payments -> patchset 1, 2, ... -> native commit on refs/global/main`}</CommandBlock>
       </DocSectionCard>
 
+      <DocSectionCard id="path-history" title="Paths and file history">
+        <p>
+          A commit records a snapshot: following a path through its tree finds the file at that
+          location in that snapshot. Suppose you move <InlineCode>payments/charge.go</InlineCode>{" "}
+          to <InlineCode>payments/billing/charge.go</InlineCode>, then create a different file at
+          the original path. A path and a file&apos;s history answer different questions:
+        </p>
+        <DocTable
+          ariaLabel="Questions about a moved file"
+          head={["Question", "Where to look"]}
+          rows={[
+            ["What did the original path contain before the move?", "Read that path in the earlier commit's snapshot."],
+            ["Which commits changed the original location?", "Use literal path history; it includes the move and the replacement."],
+            ["How did the moved file evolve?", "Follow its history across the move; the replacement has its own identity."]
+          ]}
+        />
+        <CommandBlock label="compare path and file history" lang="bash">{`gs log --no-follow-moves -- /acme/services/payments/charge.go
+gs log -- /acme/services/payments/billing/charge.go`}</CommandBlock>
+      </DocSectionCard>
+
       <DocSectionCard id="submit-lifecycle" title="Submit lifecycle">
         <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
           {lifecycleSteps.map(([title, description]) => (
