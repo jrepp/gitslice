@@ -60,3 +60,10 @@ func TestMirrorRemoteEnvKeepsTheTokenOffCommandLines(t *testing.T) {
 		t.Fatalf("redact left a secret: %s", got)
 	}
 }
+
+func TestMirrorRemoteEnvAllowsHTTPWithoutFile(t *testing.T) {
+	env, _ := mirrorRemoteEnv(MirrorTarget{URL: "http://example.test/repo.git", AllowHTTP: true})
+	if !strings.Contains(strings.Join(env, "\n"), "GIT_ALLOW_PROTOCOL=https:http\n") {
+		t.Fatalf("HTTP target must permit HTTP but not file: %v", env)
+	}
+}

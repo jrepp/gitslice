@@ -165,6 +165,10 @@ func SubmoduleTarget(ctx context.Context, parent Target, subURL string, policy o
 		target.Token = parent.Token
 	}
 	if u, err := url.Parse(subURL); err == nil && (u.Scheme == "https" || u.Scheme == "http") {
+		if _, err := policy.ValidateURL(subURL); err != nil {
+			return Target{}, err
+		}
+		target.AllowHTTP = u.Scheme == "http"
 		ip, err := policy.Resolve(ctx, u.Hostname())
 		if err != nil {
 			return Target{}, fmt.Errorf("submodule host %s: %w", u.Hostname(), err)
