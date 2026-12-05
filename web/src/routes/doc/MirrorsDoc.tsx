@@ -326,10 +326,14 @@ gs slice mirror push acme/app`}</CommandBlock>
 
       <DocSectionCard id="security" title="Security">
         <ul className="space-y-2.5">
-          <BulletPoint label="Public HTTPS targets only:">
-            Only <InlineCode>https://</InlineCode> URLs resolving to public internet addresses are
-            accepted. The server validates the target IP before dialing and pins Git to the checked
-            address to block DNS rebinding, and HTTP redirects are refused.
+          <BulletPoint label="Restricted targets:">
+            By default, targets must use HTTPS and resolve to public addresses. Self-hosted
+            operators can configure <InlineCode>GITSLICE_MIRROR_PRIVATE_ORIGINS</InlineCode> with
+            exact comma-separated HTTP(S) origins for mirror remotes; bare hosts mean HTTPS on
+            port 443. HTTP requires an explicit <InlineCode>http://</InlineCode> origin. This
+            setting does not grant access to Git LFS or submodule endpoints, which use the
+            separate outbound policy. The server checks and pins resolved addresses, blocks metadata
+            addresses, and refuses redirects.
           </BulletPoint>
           <BulletPoint label="Credential hygiene:">
             The push token is passed to Git as an HTTP header via environment variables, never on

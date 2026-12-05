@@ -146,6 +146,8 @@ type Runner struct {
 	// OutboundPolicy optionally specifies an explicit host/CIDR allowlist and
 	// TLS/proxy settings for self-hosted internal Git mirrors.
 	OutboundPolicy outbound.Policy
+	// PrivateOrigins allows exact mirror origins without widening the global policy.
+	PrivateOrigins Origins
 	// Nudge asks the dispatcher to drain soon.
 	Nudge func()
 	// Now replaces the clock (tests).
@@ -1536,6 +1538,9 @@ func (r *Runner) outboundPolicy() outbound.Policy {
 
 func (r *Runner) buildTarget(ctx context.Context, slice *corev1.Slice, mirror *storage.GitMirror) (Target, error) {
 	policy := r.outboundPolicy()
+	if u, err := url.Parse(mirror.URL); err == nil {
+		policy = r.PrivateOrigins.policyForURL(policy, u)
+	}
 	target := Target{URL: mirror.URL, Branch: mirror.Branch, Username: mirror.Username, AllowLocal: policy.AllowPrivate}
 	if mirror.TokenSecret != "" {
 		token, err := r.SecretAt(ctx, slice, mirror.TokenSecret)
@@ -1545,6 +1550,9 @@ func (r *Runner) buildTarget(ctx context.Context, slice *corev1.Slice, mirror *s
 		target.Token = token
 	}
 	if u, err := url.Parse(mirror.URL); err == nil && (u.Scheme == "https" || u.Scheme == "http") {
+		if _, err := policy.ValidateURL(mirror.URL); err != nil {
+			return Target{}, err
+		}
 		if u.Scheme != "https" && !policy.AllowPrivate && !(policy.AllowInsecureHTTP && policy.HostAllowed(u.Hostname())) {
 			return Target{}, fmt.Errorf("the mirror URL must start with https://")
 		}
@@ -1622,6 +1630,9 @@ func (r *Runner) ValidateURL(raw string) (string, error) {
 	raw = strings.TrimSpace(raw)
 	if policy.AllowPrivate && filepath.IsAbs(raw) {
 		return raw, nil
+	}
+	if u, err := url.Parse(raw); err == nil {
+		policy = r.PrivateOrigins.policyForURL(policy, u)
 	}
 	return policy.ValidateURL(raw)
 }

@@ -152,6 +152,7 @@ services:
       # Internal outbound allowlist for self-hosted Git mirrors / webhooks.
       GITSLICE_OUTBOUND_ALLOWLIST: ${GITSLICE_OUTBOUND_ALLOWLIST:-}
       GITSLICE_OUTBOUND_ALLOW_INSECURE_HTTP: ${GITSLICE_OUTBOUND_ALLOW_INSECURE_HTTP:-0}
+      GITSLICE_MIRROR_PRIVATE_ORIGINS: ${GITSLICE_MIRROR_PRIVATE_ORIGINS:-}
       GITSLICE_METRICS_TOKEN: ${GITSLICE_METRICS_TOKEN:-local-metrics-token}
     volumes:
       - gitcache:/var/cache/gitslice/git

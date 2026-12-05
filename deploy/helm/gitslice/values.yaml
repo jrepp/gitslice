@@ -48,6 +48,8 @@ server:
     # Comma-separated internal hosts, wildcards (*.corp.internal), or CIDRs (10.20.0.0/16)
     # permitted for Git mirrors and HTTP automations (cloud metadata IPs are always blocked).
     allowlist: ""
+    # Exact HTTP(S) origins for mirror remotes only; HTTP requires an explicit http:// origin.
+    mirrorPrivateOrigins: ""
     allowInsecureHttp: false
     useProxy: false
   # Optional extra env vars (e.g. SSL_CERT_FILE, HTTPS_PROXY, NO_PROXY, GITSLICE_OPERATOR_SUBJECTS).

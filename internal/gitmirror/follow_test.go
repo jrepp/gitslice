@@ -6,6 +6,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -18,6 +20,33 @@ import (
 	"gitslice.io/gitslice/internal/storage/memory"
 	corev1 "gitslice.io/gitslice/proto/core/v1"
 )
+
+func TestRemoteEnvHTTPReachesServerButRejectsFile(t *testing.T) {
+	requests := make(chan struct{}, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		select {
+		case requests <- struct{}{}:
+		default:
+		}
+		http.NotFound(w, nil)
+	}))
+	defer srv.Close()
+	env, _ := RemoteEnv(Target{URL: srv.URL, AllowHTTP: true})
+	cmd := exec.Command("git", "ls-remote", srv.URL+"/repo.git")
+	cmd.Env = append(os.Environ(), env...)
+	_ = cmd.Run() // The endpoint returns 404; the request itself is the assertion.
+	select {
+	case <-requests:
+	default:
+		t.Fatal("git did not reach the explicitly enabled HTTP server")
+	}
+	cmd = exec.Command("git", "ls-remote", t.TempDir())
+	cmd.Env = append(os.Environ(), env...)
+	out, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(out), "transport 'file' not allowed") {
+		t.Fatalf("local file transport was not refused: %v: %s", err, out)
+	}
+}
 
 func runGitCmd(t *testing.T, dir string, args ...string) string {
 	t.Helper()

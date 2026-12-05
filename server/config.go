@@ -15,6 +15,7 @@ import (
 	"gitslice.io/gitslice/internal/auth/oidc"
 	"gitslice.io/gitslice/internal/auth/servicetoken"
 	"gitslice.io/gitslice/internal/clusterbus"
+	"gitslice.io/gitslice/internal/gitmirror"
 	"gitslice.io/gitslice/internal/objectstore/r2"
 	"gitslice.io/gitslice/internal/outbound"
 	"gitslice.io/gitslice/internal/qos"
@@ -95,6 +96,8 @@ type NetworkConfig struct {
 	// OutboundAllowPrivateTargets lets outbound requests use http and private
 	// or loopback addresses. It is only for tests and local development.
 	OutboundAllowPrivateTargets bool
+	// MirrorPrivateOrigins allows exact HTTP(S) origins for Git mirrors.
+	MirrorPrivateOrigins []string
 	// OutboundAllowlist permits specific internal hosts ("git.corp.internal"),
 	// wildcards ("*.corp.internal"), IPs, or CIDRs ("10.20.0.0/16") for
 	// self-hosted Git mirrors and webhooks while still refusing cloud metadata
@@ -246,6 +249,7 @@ func ConfigFromEnv() Config {
 			WebBaseURL:                  os.Getenv("GITSLICE_WEB_BASE_URL"),
 			SelfURL:                     os.Getenv("GITSLICE_SELF_URL"),
 			OutboundAllowPrivateTargets: outboundPrivateTargets(),
+			MirrorPrivateOrigins:        splitList(os.Getenv("GITSLICE_MIRROR_PRIVATE_ORIGINS")),
 			OutboundAllowlist:           outbound.ParseAllowlist(os.Getenv("GITSLICE_OUTBOUND_ALLOWLIST")),
 			OutboundAllowInsecureHTTP:   envEnabled(os.Getenv("GITSLICE_OUTBOUND_ALLOW_INSECURE_HTTP")),
 			OutboundUseProxy:            envEnabled(os.Getenv("GITSLICE_OUTBOUND_USE_PROXY")),
@@ -467,6 +471,9 @@ func (c Config) Validate() error {
 	}
 	if err := outbound.ValidatePolicy(c.outboundPolicy()); err != nil {
 		return err
+	}
+	if _, err := gitmirror.ParseOrigins(c.Network.MirrorPrivateOrigins); err != nil {
+		return fmt.Errorf("GITSLICE_MIRROR_PRIVATE_ORIGINS: %w", err)
 	}
 	switch strings.ToLower(strings.TrimSpace(c.Auth.Provider)) {
 	case "", "dev", "clerk":

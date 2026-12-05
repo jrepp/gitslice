@@ -128,13 +128,16 @@ is preserved).
 
 ## Security
 
-- **Targets** are `https` URLs on public addresses, checked by `internal/outbound` (as for trigger requests)
-  (design/24), unless the server allows private targets (tests, local). The
-  host is resolved before each push, every address must be public, and `git`
-  is pinned to the checked address (`http.curloptResolve`), so DNS cannot
-  change in between.
-  `git` runs with `GIT_ALLOW_PROTOCOL=https`, no redirects, no terminal
-  prompt and no system or global config.
+- **Targets** default to public HTTPS and are checked by `internal/outbound`.
+  Self-hosted operators can allow exact mirror origins with
+  `GITSLICE_MIRROR_PRIVATE_ORIGINS` (scheme, host and effective port), or use
+  the shared outbound host/CIDR allowlist. HTTP needs explicit opt-in. The
+  mirror-only origins setting does not authorize separate LFS or submodule
+  requests; those use the shared outbound policy. The host is resolved before
+  each operation, every address is checked against policy, and `git` is pinned
+  to a checked address (`http.curloptResolve`). Cloud metadata addresses remain
+  blocked, redirects are refused, and HTTP-only access never enables the file
+  transport. Git does not use terminal prompts or system or global config.
 - **The token** reaches `git` as an `http.extraHeader` in the environment
   (`GIT_CONFIG_*`), never on the command line, and is removed from any error
   before it is stored or logged.
