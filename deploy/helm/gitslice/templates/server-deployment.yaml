@@ -138,6 +138,10 @@ spec:
             - name: GITSLICE_OUTBOUND_ALLOWLIST
               value: {{ .Values.server.outbound.allowlist | quote }}
             {{- end }}
+            {{- if .Values.server.outbound.mirrorPrivateOrigins }}
+            - name: GITSLICE_MIRROR_PRIVATE_ORIGINS
+              value: {{ .Values.server.outbound.mirrorPrivateOrigins | quote }}
+            {{- end }}
             - name: GITSLICE_OUTBOUND_ALLOW_INSECURE_HTTP
               value: {{ ternary "1" "0" .Values.server.outbound.allowInsecureHttp | quote }}
             - name: GITSLICE_OUTBOUND_USE_PROXY
